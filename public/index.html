@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FlytScout — Autonomous Outbound Engine (FlytBase)</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M5 5l3.5 3.5"></path>
+          <path d="M19 5l-3.5 3.5"></path>
+          <path d="M5 19l3.5-3.5"></path>
+          <path d="M19 19l-3.5-3.5"></path>
+          <circle cx="4.5" cy="4.5" r="2"></circle>
+          <circle cx="19.5" cy="4.5" r="2"></circle>
+          <circle cx="4.5" cy="19.5" r="2"></circle>
+          <circle cx="19.5" cy="19.5" r="2"></circle>
+        </svg>
+      </div>
+      <div>
+        <h1>FlytScout <span class="badge-ver">v2</span></h1>
+        <p class="subtitle">Autonomous Outbound Engine · Built for FlytBase BDR Outbound</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div id="keyBadges" class="key-badges"></div>
+      <select id="runSelect" class="run-select" title="Load previous run">
+        <option value="">Latest / Live Run</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Top KPI + Run Status Strip -->
+    <section class="status-strip">
+      <div class="status-left">
+        <span id="statusPill" class="pill pill-idle">idle</span>
+        <div class="status-text">
+          <div id="stageLabel" class="stage-title">Ready to run</div>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+        <span id="progressPct" class="progress-num">0%</span>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi kpi-accent"><span class="kpi-val" id="kpiAccounts">0</span><span class="kpi-lbl">Accounts</span></div>
+        <div class="kpi kpi-accent"><span class="kpi-val" id="kpiContacts">0</span><span class="kpi-lbl">Contacts</span></div>
+        <div class="kpi kpi-accent"><span class="kpi-val" id="kpiVerifiedEmails">0</span><span class="kpi-lbl">Emails</span></div>
+        <div class="kpi kpi-ok"><span class="kpi-val" id="kpiPassedEmails">0</span><span class="kpi-lbl">Passed QC</span></div>
+        <div class="kpi kpi-warn"><span class="kpi-val" id="kpiFailures">0</span><span class="kpi-lbl">Flags / Notes</span></div>
+      </div>
+    </section>
+
+    <!-- Spacious Primary Navigation -->
+    <nav class="tabs" id="tabs">
+      <button data-tab="setup" class="tab active">1. Run Agent</button>
+      <button data-tab="overview" class="tab">2. Live Trace &amp; ICP</button>
+      <button data-tab="accounts" class="tab">3. Accounts</button>
+      <button data-tab="research" class="tab">4. Research</button>
+      <button data-tab="contacts" class="tab">5. Contacts</button>
+      <button data-tab="emails" class="tab">6. Emails</button>
+      <button data-tab="failures" class="tab">7. Failures &amp; Fixes</button>
+      <button data-tab="strategy" class="tab">8. Campaign Strategy</button>
+    </nav>
+
+    <!-- Setup / Run Agent Panel -->
+    <section id="setupPanel" class="setup-panel">
+      <div class="pipeline-ribbon" aria-label="Pipeline stages">
+        <div class="pipe-step"><span class="pipe-num">0</span><span>Dynamic ICP</span></div>
+        <span class="pipe-arrow" aria-hidden="true">→</span>
+        <div class="pipe-step"><span class="pipe-num">1</span><span>Scored Accounts</span></div>
+        <span class="pipe-arrow" aria-hidden="true">→</span>
+        <div class="pipe-step"><span class="pipe-num">2</span><span>Research &amp; Triggers</span></div>
+        <span class="pipe-arrow" aria-hidden="true">→</span>
+        <div class="pipe-step"><span class="pipe-num">3</span><span>Contact Waterfall</span></div>
+        <span class="pipe-arrow" aria-hidden="true">→</span>
+        <div class="pipe-step"><span class="pipe-num">4</span><span>Persona Emails + Critic</span></div>
+        <span class="pipe-arrow" aria-hidden="true">→</span>
+        <div class="pipe-step pipe-step-end"><span class="pipe-num">✓</span><span>Verified Audit Log</span></div>
+      </div>
+
+      <div id="legacyWarning" class="alert alert-warn hidden">
+        Reading legacy <code>keys.txt</code>. Rotate your keys and move them to <code>.env</code> before sharing this repo.
+      </div>
+      <div id="formError" class="alert alert-err hidden"></div>
+
+      <form id="briefForm" class="setup-grid">
+        <!-- Card A: Who to Target -->
+        <div class="card">
+          <div class="card-section-title">
+            <span class="step-badge">A</span>
+            <div>
+              <h2>Target Market &amp; ICP Anchor</h2>
+              <p class="hint">FlytScout models your reference account dynamically — nothing is hardcoded.</p>
+            </div>
+          </div>
+
+          <label>Target Vertical
+            <input name="vertical" type="text" required placeholder="e.g., Large-scale lithium, copper, and iron ore mining in Latin America">
+            <span class="field-help">Industries, commodities, and geography the engine will search for.</span>
+          </label>
+
+          <label>Reference Account (Existing Customer Anchor)
+            <input name="reference" type="text" required placeholder="e.g., Sociedad Química y Minera de Chile (SQM)">
+            <span class="field-help">Stage 0 studies this company’s scale and ops to build the scoring rubric.</span>
+          </label>
+
+          <label>Target Buyer Roles <span class="opt">(comma-separated)</span>
+            <input name="roles" type="text" placeholder="Head of Operations, VP of HSE, Site Director">
+          </label>
+
+          <label>Existing Customers &amp; Joint Ventures to Exclude
+            <textarea name="customers" rows="2" placeholder="SQM, Anglo American, NovaAndino, Codelco, Shell, CSX..."></textarea>
+            <span class="field-help">Tip: include JV partners (like <strong>Codelco</strong> for SQM’s NovaAndino Litio JV) so they’re skipped cleanly.</span>
+          </label>
+        </div>
+
+        <!-- Card B: Messaging & Proof -->
+        <div class="card">
+          <div class="card-section-title">
+            <span class="step-badge">B</span>
+            <div>
+              <h2>Value Angle &amp; Proof Points</h2>
+              <p class="hint">Emails strictly cite only retrieved facts plus the verified customers listed here.</p>
+            </div>
+          </div>
+
+          <label>FlytBase Value Proposition / Angle
+            <textarea name="angle" rows="2"></textarea>
+          </label>
+
+          <label>Verified Customer Proof Points <span class="opt">(one per line)</span>
+            <textarea name="proofPoints" rows="5"></textarea>
+            <span class="field-help">Selects the closest fit (SQM, Anglo American, Shell, or CSX) per account &amp; persona.</span>
+          </label>
+
+          <div class="grid-2">
+            <label>Sender Name
+              <input name="sender" type="text">
+            </label>
+            <label>Sender Title
+              <input name="senderTitle" type="text">
+            </label>
+          </div>
+        </div>
+
+        <!-- Card C: Run Controls & Enrichment -->
+        <div class="card card-span-2">
+          <div class="card-section-title">
+            <span class="step-badge">C</span>
+            <div>
+              <h2>Run Settings, Language &amp; Optional CSV</h2>
+              <p class="hint">For a crisp demo or fast test run, start with <strong>3 target accounts</strong>. Saved runs stay safe in the top-right dropdown.</p>
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div>
+              <div class="grid-2">
+                <label>Target Accounts
+                  <input name="count" type="number" min="1" max="15" value="3">
+                  <span class="field-help">1–15 accounts</span>
+                </label>
+                <label>Contacts / Account
+                  <input name="maxContactsPerAccount" type="number" min="1" max="5" value="3">
+                  <span class="field-help">1–5 buyers each</span>
+                </label>
+              </div>
+
+              <div class="field-block" style="margin-top:8px">
+                <span class="field-label">Email Language</span>
+                <div class="segmented" id="langToggle">
+                  <button type="button" data-lang="en">English</button>
+                  <button type="button" data-lang="es">Spanish</button>
+                  <button type="button" data-lang="both" class="active">Both (EN + ES)</button>
+                </div>
+                <input type="hidden" name="languageMode" value="both">
+                <span class="field-help">Brazilian accounts (Portuguese) are automatically flagged if Spanish is generated.</span>
+              </div>
+            </div>
+
+            <div class="toggle-cards">
+              <label class="toggle-card">
+                <input type="checkbox" name="generateVariants" checked>
+                <div>
+                  <strong>Generate A/B Variants</strong>
+                  <span>Writes both Variant A (Signal / Efficiency) and Variant B (Safety / Risk) for every contact.</span>
+                </div>
+              </label>
+              <label class="toggle-card">
+                <input type="checkbox" name="generateSequence" checked>
+                <div>
+                  <strong>Multi-touch Sequence</strong>
+                  <span>Adds a LinkedIn connection note (&lt;240 chars, no URLs) + Touch 2 follow-up email.</span>
+                </div>
+              </label>
+            </div>
+
+            <div>
+              <div class="label-row">
+                <span class="field-label">Optional Contact CSV <span class="tag tag-ok">0 credits</span></span>
+                <label class="file-btn">Upload .csv<input type="file" id="csvFile" accept=".csv,text/csv" hidden></label>
+              </div>
+              <textarea name="csv" id="csvText" rows="4" placeholder="Optional: paste or upload an Apollo / SignalHire CSV export.&#10;Matched cleanly by domain or full company name (BOM-safe)."></textarea>
+              <span class="field-help">Apollo API requires a paid plan — use Apollo’s free web UI CSV export here + Hunter.io API (50 free/mo).</span>
+            </div>
+          </div>
+
+          <div class="run-bar">
+            <div class="run-bar-actions">
+              <button type="submit" id="runBtn" class="btn btn-primary btn-lg">▶ Run FlytScout</button>
+              <button type="button" id="stopBtn" class="btn btn-secondary btn-lg" disabled>Stop Run</button>
+            </div>
+            <div class="export-inline">
+              <span class="meta"><strong>Export artifacts:</strong></span>
+              <div id="exportLinks" class="export-links"></div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Other Tabs Content -->
+    <section id="tabContent" class="tab-content hidden"></section>
+  </main>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

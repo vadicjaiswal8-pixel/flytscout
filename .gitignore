@@ -1,0 +1,18 @@
+# Secrets - NEVER commit
+.env
+.env.*
+!.env.example
+keys.txt
+*.key
+
+# Generated run outputs (uncomment only if you intentionally commit a sample run)
+runs/
+output/
+
+# System / IDE
+node_modules/
+.DS_Store
+*.log
+
+# Internal notes (keep repo clean)
+HANDOFF_*.md

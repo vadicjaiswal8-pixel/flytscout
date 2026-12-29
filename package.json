@@ -1,0 +1,13 @@
+{
+  "name": "flytbase-outbound-agent",
+  "version": "2.0.0",
+  "description": "Zero-dependency AI outbound account discovery, research, contact enrichment, and persona-aware email generation agent with live dashboard and anti-hallucination guardrails.",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/unit.test.mjs"
+  }
+}
