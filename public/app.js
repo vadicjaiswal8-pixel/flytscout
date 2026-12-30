@@ -16,6 +16,8 @@ const state = {
   strategyText: '',
   emailLangView: 'en',
   emailVarView: 'A',
+  emailAccountFilter: 'all',
+  failureStageFilter: 'all',
 };
 
 const esc = s =>
@@ -327,7 +329,15 @@ function renderTab() {
   if (state.tab === 'emails') return renderEmails(root, r);
   if (state.tab === 'failures') return renderFailures(root, r);
   if (state.tab === 'strategy') {
-    root.innerHTML = `<div class="card strategy-html">${renderMarkdown(state.strategyText || 'Strategy document not loaded.')}</div>`;
+    root.innerHTML = `<div class="card strategy-html">
+      <div class="strategy-toolbar no-print">
+        <span class="meta"><strong>Deliverable 4</strong> · 1-Page Go-To-Market Playbook</span>
+        <button type="button" class="btn-mini btn-print" id="printStrategyBtn">Print / Save 1-Page PDF</button>
+      </div>
+      ${renderMarkdown(state.strategyText || 'Strategy document not loaded.')}
+    </div>`;
+    const btn = $('printStrategyBtn');
+    if (btn) btn.onclick = () => window.print();
   }
 }
 
@@ -378,7 +388,16 @@ function renderAccounts(root, r) {
     ? `<div class="card"><h3>Excluded / Skipped Candidates (${r.skippedAccounts.length})</h3>${r.skippedAccounts.map(s => `<span class="tag tag-warn">${esc(s.name)} — ${esc(s.reason)}</span>`).join('')}</div>`
     : '';
 
-  root.innerHTML = `<div class="card"><h3>Qualified Target Accounts (${accounts.length})</h3><table><thead><tr><th>Company</th><th>Location / Segment</th><th>ICP Score (100)</th><th>Verified Rationale</th></tr></thead><tbody>${rows}</tbody></table></div>${skippedHtml}`;
+  const rubricLegend = `<div class="rubric-strip">
+    <span class="rubric-label">ICP 100-Pt Rubric:</span>
+    <span class="rubric-item"><strong>S</strong> Scale /25</span>
+    <span class="rubric-item"><strong>V</strong> Vertical Fit /25</span>
+    <span class="rubric-item"><strong>G</strong> Geography /20</span>
+    <span class="rubric-item"><strong>H</strong> Hazard &amp; 24×7 /15</span>
+    <span class="rubric-item"><strong>T</strong> Tech &amp; Expansion /15</span>
+  </div>`;
+
+  root.innerHTML = `<div class="card"><h3>Qualified Target Accounts (${accounts.length})</h3>${rubricLegend}<table><thead><tr><th>Company</th><th>Location / Segment</th><th>ICP Score (100)</th><th>Verified Rationale</th></tr></thead><tbody>${rows}</tbody></table></div>${skippedHtml}`;
 }
 
 function renderContacts(root, r) {
@@ -433,20 +452,38 @@ function renderResearch(root, r) {
 }
 
 function renderEmails(root, r) {
-  const people = (r?.accounts || []).flatMap(a => (a.contacts || []).map(c => ({ a, c })));
-  if (!people.length) {
+  const allPeople = (r?.accounts || []).flatMap(a => (a.contacts || []).map(c => ({ a, c })));
+  if (!allPeople.length) {
     root.innerHTML = `<div class="card empty">No generated emails yet.</div>`;
     return;
   }
 
-  const controls = `<div class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:12px 18px">
-    <div style="display:flex;gap:6px;align-items:center"><span class="meta"><strong>Language:</strong></span>
-      <button class="btn-mini ${state.emailLangView === 'en' ? 'active' : ''}" data-evlang="en">English (EN)</button>
-      <button class="btn-mini ${state.emailLangView === 'es' ? 'active' : ''}" data-evlang="es">Spanish (ES)</button>
+  const accountNames = [...new Set(allPeople.map(({ a }) => a.name))];
+  if (state.emailAccountFilter !== 'all' && !accountNames.includes(state.emailAccountFilter)) {
+    state.emailAccountFilter = 'all';
+  }
+  const people =
+    state.emailAccountFilter === 'all'
+      ? allPeople
+      : allPeople.filter(({ a }) => a.name === state.emailAccountFilter);
+
+  const accountChips = [
+    `<button class="btn-mini ${state.emailAccountFilter === 'all' ? 'active' : ''}" data-evacct="all">All (${allPeople.length})</button>`,
+    ...accountNames.map(name => {
+      const cnt = allPeople.filter(({ a }) => a.name === name).length;
+      return `<button class="btn-mini ${state.emailAccountFilter === name ? 'active' : ''}" data-evacct="${esc(name)}">${esc(name)} (${cnt})</button>`;
+    }),
+  ].join('');
+
+  const controls = `<div class="card email-controls">
+    <div class="control-group"><span class="meta"><strong>Account:</strong></span>${accountChips}</div>
+    <div class="control-group"><span class="meta"><strong>Language:</strong></span>
+      <button class="btn-mini ${state.emailLangView === 'en' ? 'active' : ''}" data-evlang="en">EN</button>
+      <button class="btn-mini ${state.emailLangView === 'es' ? 'active' : ''}" data-evlang="es">ES</button>
     </div>
-    <div style="display:flex;gap:6px;align-items:center"><span class="meta"><strong>A/B Variant:</strong></span>
-      <button class="btn-mini ${state.emailVarView === 'A' ? 'active' : ''}" data-evvar="A">Variant A (Signal / Ops)</button>
-      <button class="btn-mini ${state.emailVarView === 'B' ? 'active' : ''}" data-evvar="B">Variant B (Safety / Risk)</button>
+    <div class="control-group"><span class="meta"><strong>Variant:</strong></span>
+      <button class="btn-mini ${state.emailVarView === 'A' ? 'active' : ''}" data-evvar="A">A (Signal / Ops)</button>
+      <button class="btn-mini ${state.emailVarView === 'B' ? 'active' : ''}" data-evvar="B">B (Safety / Risk)</button>
     </div>
   </div>`;
 
@@ -459,6 +496,12 @@ function renderEmails(root, r) {
       const emailStatusCls =
         c.email_status === 'verified' ? 'tag-ok' :
         c.email_status === 'domain_mismatch' || c.email_status === 'found_unverified' ? 'tag-warn' : 'tag-err';
+      const domainWarning =
+        c.email_status === 'domain_mismatch'
+          ? `<div class="email-warning-banner"><strong>Domain mismatch caught:</strong> ${esc(c.email)} does not match ${esc(a.domain || a.name)}'s domain. Verify current employer on LinkedIn before sending.</div>`
+          : c.email_status === 'not_found'
+            ? `<div class="email-info-banner"><strong>No verified email found</strong> (never guessed). Reach out via LinkedIn DM (Day 2), Apollo free web UI, or local site line.</div>`
+            : '';
       const trace = (msg.history || [])
         .map(
           h => `<div class="trace-item">
@@ -474,15 +517,16 @@ function renderEmails(root, r) {
         <div class="card-head">
           <div>
             <h3>${esc(c.name)} — ${esc(c.title)}</h3>
-            <div class="meta"><strong>${esc(a.name)}</strong> · ${esc(c.email || 'email pending')} <span class="tag ${emailStatusCls}">${esc(c.email_status)}</span> · <span class="tag tag-accent">${esc(msg.language?.toUpperCase())} / Variant ${esc(msg.variant)}</span><span class="tag">Proof: ${esc(msg.proof_point_used || 'n/a')}</span></div>
+            <div class="meta"><strong>${esc(a.name)}</strong> · ${esc(c.email || 'email not found')} <span class="tag ${emailStatusCls}">${esc(c.email_status)}${c.email_confidence ? ` ${c.email_confidence}%` : ''}</span> · <span class="tag tag-accent">${esc(msg.language?.toUpperCase())} / Variant ${esc(msg.variant)}</span><span class="tag">Proof: ${esc(msg.proof_point_used || 'n/a')}</span></div>
           </div>
           <span class="tag ${passCls}">Critic ${msg.check?.score}/10 ${msg.check?.pass ? 'PASS' : 'NEEDS REVIEW'}</span>
         </div>
+        ${domainWarning}
 
         <div class="email-shell">
           <div class="email-header-bar">
             <div class="email-subject">Subject: ${esc(msg.subject)}</div>
-            <button class="btn-mini" data-copy="${esc(`Subject: ${msg.subject}\n\n${msg.body}`)}">Copy Email</button>
+            <button class="btn-mini" data-copy="${esc(`Subject: ${msg.subject}\n\n${msg.body}`)}" data-label="Copy Email">Copy Email</button>
           </div>
           <div class="email-body-wrap email-body">
             ${formatParagraphs(msg.body)}
@@ -493,8 +537,23 @@ function renderEmails(root, r) {
           </div>
         </div>
 
-        ${msg.linkedin_note ? `<div class="touch-box"><div class="touch-title"><span>LinkedIn Connection Note (Day 2)</span><span class="meta">${liLen}/280 chars</span></div><p>${esc(msg.linkedin_note)}</p></div>` : ''}
-        ${msg.follow_up_body ? `<div class="touch-box"><div class="touch-title"><span>Touch 2 Follow-Up (Day 5) — ${esc(msg.follow_up_subject || 'Same thread')}</span></div>${formatParagraphs(msg.follow_up_body)}</div>` : ''}
+        ${msg.linkedin_note ? `<div class="touch-box touch-linkedin">
+          <div class="touch-title">
+            <span class="touch-badge touch-badge-li">in · LinkedIn Connect (Day 2)</span>
+            <div class="touch-actions">
+              <span class="meta">${liLen}/280 chars</span>
+              <button class="btn-mini" data-copy="${esc(msg.linkedin_note)}" data-label="Copy Note">Copy Note</button>
+            </div>
+          </div>
+          <p>${esc(msg.linkedin_note)}</p>
+        </div>` : ''}
+        ${msg.follow_up_body ? `<div class="touch-box touch-followup">
+          <div class="touch-title">
+            <span class="touch-badge touch-badge-fu">Touch 2 Follow-Up (Day 5) — ${esc(msg.follow_up_subject || 'Same thread')}</span>
+            <button class="btn-mini" data-copy="${esc(`Subject: ${msg.follow_up_subject || msg.subject}\n\n${msg.follow_up_body}`)}" data-label="Copy Follow-Up">Copy Follow-Up</button>
+          </div>
+          ${formatParagraphs(msg.follow_up_body)}
+        </div>` : ''}
 
         <details class="critic-trace"><summary>Inspect Critic Trace (kept round ${msg.kept_round}/${msg.rounds_total})</summary>${trace}</details>
       </div>`;
@@ -502,26 +561,78 @@ function renderEmails(root, r) {
     .join('');
 
   root.innerHTML = controls + cards;
+  root.querySelectorAll('[data-evacct]').forEach(b => (b.onclick = () => { state.emailAccountFilter = b.dataset.evacct; renderTab(); }));
   root.querySelectorAll('[data-evlang]').forEach(b => (b.onclick = () => { state.emailLangView = b.dataset.evlang; renderTab(); }));
   root.querySelectorAll('[data-evvar]').forEach(b => (b.onclick = () => { state.emailVarView = b.dataset.evvar; renderTab(); }));
   root.querySelectorAll('[data-copy]').forEach(b => (b.onclick = async () => {
+    const orig = b.dataset.label || 'Copy';
     await navigator.clipboard.writeText(b.dataset.copy);
     b.textContent = 'Copied!';
-    setTimeout(() => (b.textContent = 'Copy Email'), 1200);
+    setTimeout(() => (b.textContent = orig), 1200);
   }));
 }
 
 function renderFailures(root, r) {
-  const fails = r?.failures || [];
-  if (!fails.length) {
+  const allFails = r?.failures || [];
+  if (!allFails.length) {
     root.innerHTML = `<div class="card empty">No failures or walls logged in this run.</div>`;
     return;
   }
-  root.innerHTML = `<div class="card"><h3>Walls Hit, Gaps &amp; Recommended Fixes (${fails.length})</h3><p class="meta">Transparently tracks where automation stopped, flagged risk, or needs human review before sending.</p>${fails
-    .map(
-      f => `<div class="trace-item"><span class="tag tag-warn">${esc(f.stage)}</span><strong>${esc(f.entity)}</strong><div style="margin-top:4px"><strong>Wall:</strong> ${esc(f.issue)}</div><div class="meta" style="margin-top:2px"><strong>Fix:</strong> ${esc(f.fix)}</div></div>`
-    )
-    .join('')}</div>`;
+
+  const stageCounts = {};
+  for (const f of allFails) {
+    const st = f.stage || 'other';
+    stageCounts[st] = (stageCounts[st] || 0) + 1;
+  }
+  const stages = Object.keys(stageCounts).sort();
+  if (state.failureStageFilter !== 'all' && !stages.includes(state.failureStageFilter)) {
+    state.failureStageFilter = 'all';
+  }
+  const fails =
+    state.failureStageFilter === 'all'
+      ? allFails
+      : allFails.filter(f => (f.stage || 'other') === state.failureStageFilter);
+
+  const stageStyle = st => {
+    if (st === 'emails' || st === 'account_pipeline' || st === 'pipeline') return 'fail-err';
+    if (st === 'enrichment' || st === 'contacts') return 'fail-warn';
+    if (st === 'localization') return 'fail-info';
+    if (st === 'research') return 'fail-cyan';
+    return 'fail-warn';
+  };
+  const tagStyle = st => {
+    if (st === 'emails' || st === 'account_pipeline' || st === 'pipeline') return 'tag-err';
+    if (st === 'enrichment' || st === 'contacts') return 'tag-warn';
+    if (st === 'localization') return 'tag-info';
+    if (st === 'research') return 'tag-accent';
+    return 'tag-warn';
+  };
+
+  const chips = [
+    `<button class="btn-mini ${state.failureStageFilter === 'all' ? 'active' : ''}" data-fstage="all">All (${allFails.length})</button>`,
+    ...stages.map(st => `<button class="btn-mini ${state.failureStageFilter === st ? 'active' : ''}" data-fstage="${esc(st)}">${esc(st)}: ${stageCounts[st]}</button>`),
+  ].join('');
+
+  root.innerHTML = `<div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Walls Hit, Gaps &amp; Recommended Fixes (${allFails.length})</h3>
+        <p class="meta" style="margin:2px 0 0">Transparently tracks where automation stopped, flagged risk, or needs human review before sending.</p>
+      </div>
+    </div>
+    <div class="filter-chip-row">${chips}</div>
+    ${fails
+      .map(
+        f => `<div class="trace-item failure-card ${stageStyle(f.stage)}">
+          <div class="failure-head"><span class="tag ${tagStyle(f.stage)}">${esc(f.stage)}</span><strong>${esc(f.entity)}</strong></div>
+          <div style="margin-top:5px"><strong>Wall:</strong> ${esc(f.issue)}</div>
+          <div class="meta" style="margin-top:3px"><strong>Fix:</strong> ${esc(f.fix)}</div>
+        </div>`
+      )
+      .join('')}
+  </div>`;
+
+  root.querySelectorAll('[data-fstage]').forEach(b => (b.onclick = () => { state.failureStageFilter = b.dataset.fstage; renderTab(); }));
 }
 
 init();

@@ -14,7 +14,7 @@
 
 ---
 
-## 0:00–1:25 · Intro, Brief & Why I Built a Machine (Not Templates)
+## 0:00–1:15 · Intro, Brief & Why I Built a Machine (Not Templates)
 
 **[ACTION: Show `Tab 1. Run Agent`. Smile at your webcam bubble, cursor resting near the top bar.]**
 
@@ -34,7 +34,7 @@ Quick brief reminder: **large-scale lithium, copper, and iron ore mining in Lati
 
 "Before I walk through a full finished run, let me show you what the setup looks like. Card A is the target market — notice there’s nothing hardcoded in the code. You can swap out mining for rail yards or ports, and the agent rebuilds its whole search strategy around whatever reference account you give it.
 
-One important detail here: under **existing customers and JVs to exclude**, I didn’t just exclude SQM, Anglo American, and NovaAndino — I also explicitly added **Codelco**, because of the December 2025 Codelco–SQM NovaAndino Litio joint venture. That’s the kind of real-world account hygiene a BDR needs so you never accidentally cold-email a partner or customer.
+One important detail here: under **existing customers and JVs to exclude**, I didn’t just exclude SQM, Anglo American, and NovaAndino. **My first run actually pulled Codelco as a prospect.** I caught that Codelco is SQM’s joint-venture partner in **NovaAndino Litio** from late 2025, so I added Codelco to the exclusion list — you never want to cold-email a customer’s JV partner.
 
 Card B holds FlytBase’s verified customer proof stack — **SQM, Anglo American, Shell, and CSX**. And Card C lets you switch languages between English, Spanish, or both, toggle A/B variants, and even upload an Apollo or SignalHire CSV export for zero credits.
 
@@ -77,9 +77,11 @@ And it pulls real, strong buying triggers: Southern Copper’s **$20.5 billion e
 3. Third, public web search across LinkedIn, press releases, and leadership pages — checking that **both first and last name** appear in the snippet.
 4. Fourth, **Hunter.io’s free API** (50 credits/month) to look up real work emails.
 
-Across our 3 accounts, it found **7 real executives** — a really healthy mix: **2 Site Directors, 1 Operations Director, and 4 HSE Leaders**.
+Across our 3 accounts, it found **7 real executives** — a really healthy mix: **2 Site Directors, 1 Operations Director, and 4 HSE Leaders**. *(One honest check I’d always do before sending: confirm on LinkedIn that senior Rio Tinto contacts like Eric Turner and Oupa Moagi actually own the **Argentina lithium** operations rather than a global-only remit.)*
 
-Most importantly: **it never guesses emails.** You can see **Manuel** at Southern Copper and **Oupa** at Rio Tinto are honestly marked `not_found`. And look at **Rodrigo Silveira** at Vale — Hunter returned `rodrigo.silveira@vli-logistica.com` with 99% confidence, and instead of blindly trusting that, **our domain-mismatch guardrail flagged it** because `@vli-logistica.com` does not match `vale.com`."
+And here are two real sales decisions I built straight into this stage:
+- **Never guess emails (`not_found` over bounces):** Only 1 email came back fully verified on-domain (`paul.mcintyre@vale.com`), 3 are `found_unverified`, and **Manuel** and **Oupa** are honestly marked `not_found`. Most tools quietly guess `first.last@company.com` — which causes bounces that hurt domain reputation and violates data hygiene. Automation gets me 80% of the way; **I close the last 20% manually** — for Manuel, that means a Day-2 LinkedIn DM, checking Apollo’s free web UI for his direct, or calling the Peru site office.
+- **High confidence ≠ right company (`domain_mismatch`):** Hunter gave me a **99%-confident** email for **Rodrigo Silveira** at Vale — except it ended in `@vli-logistica.com`, not `@vale.com`. A 99% score only proves the inbox exists, not that he’s still at the target company. So I added a check that flags any domain mismatch instead of sending blindly."
 
 ---
 
@@ -122,7 +124,7 @@ Fourth, let me open **Inspect Critic Trace**. You can see the system didn’t ju
 
 "If I had to pick **one design decision I’m genuinely proud of**, it’s **building hard verification guardrails and fault isolation around the AI instead of trusting whatever the model writes.**
 
-Every single URL is checked against what Tavily actually returned. Deterministic code blocks placeholders, banned AI clichés, Spanglish, raw links inside LinkedIn notes, missing paragraph breaks, and unsupported mining jargon like ‘TRIFR’ or ‘acid ponds’ unless it’s actually in the evidence. And even when free-tier APIs hit a rate limit, **one failed email never throws away the account’s research or contacts** — everything is isolated and saved cleanly."
+Every single URL is checked against what Tavily actually returned. Deterministic code blocks placeholders, banned AI clichés, Spanglish, raw links inside LinkedIn notes, missing paragraph breaks, and unsupported mining jargon like ‘TRIFR’ or ‘acid ponds’ unless it’s actually in the evidence. And when two real free-tier limits hit me during testing — **Gemini’s older `2.5-flash` model was retired and threw 404s/503s, and Groq’s free tier caps at 8,000 tokens per minute** — I added shorter snippets, model cooldowns, and isolated errors so one rate-limited email never wiped out an entire account."
 
 ---
 
@@ -144,6 +146,11 @@ Four real examples straight from *this* run:
 
 **[ACTION: Click `Tab 8. Campaign Strategy`. Slowly scroll once from top to bottom.]**
 
-"And to wrap up — since the role talks about writing the playbook yourself and measuring outcomes instead of activity, here’s the **1-page Campaign Strategy** built to pair directly with this machine: a **7-touch, 21-day multi-channel sequence** across Email, LinkedIn, and calls; **48-hour trigger fast-tracking** so intent drives priority; **Tier 1/2/3 scaling from 10 to 200 accounts** without becoming spam; clear **2-week Green vs Red metrics** focused on replies and booked discovery calls — not just emails sent; and our **Week-1 A/B test** pitting **Variant B (Safety & Risk Exposure)** against **Variant A (Efficiency & Cycle Time)** across 60 to 100 contacts, optimizing strictly on positive replies and pipeline created.
+"And to wrap up — since the role talks about writing the playbook yourself and measuring outcomes instead of activity, here’s the **1-page Campaign Strategy** built to pair directly with this machine:
+- A **7-touch, 21-day multi-channel sequence** across Email, LinkedIn, and calls
+- **48-hour trigger fast-tracking** so intent drives priority
+- **Tier 1/2/3 scaling from 10 to 200 accounts** — quick math: **200 accounts × 3 contacts = 600 buyers; at a 6% reply rate that’s ~36 replies, ~12 positive, and 5–6 qualified meetings** — plus feeding real objections like *‘we already have a drone contractor’* or *‘BVLOS approvals take too long’* straight back to marketing and product
+- Clear **2-week Green vs Red metrics** focused on replies and booked discovery calls, not just emails sent
+- And our **Week-1 A/B test** pitting **Variant B (Safety & Risk Exposure)** against **Variant A (Efficiency & Cycle Time)** across 60 to 100 contacts, optimizing strictly on positive replies and pipeline created.
 
-This is built to be replicable — swap the reference account and you can point the exact same machine at energy, rail, or ports in an afternoon. All code, tests, real run outputs, and this 1-page strategy are linked in my submission — zero secrets committed. Thanks for watching, and I’d love to walk through any part of this live!"
+This is built to be replicable — swap the reference account and you can point the exact same machine at energy, rail, or ports in an afternoon. Everything is live on **GitHub** (`vadicjaiswal8-pixel/flytscout`) with zero secrets committed, alongside the exported run bundle and this 1-page strategy. Thanks for watching — I’d love to walk through any part of this live!"

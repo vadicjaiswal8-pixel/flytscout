@@ -63,3 +63,13 @@ Instead of emailing everyone on the same schedule, we **fast-track** accounts sh
 - **Hypothesis:** **Variant B (Safety)** will beat Variant A on **positive reply rate** among LatAm mining executives, because reducing worker exposure in hazardous zones carries sharper board-level urgency than saving inspection hours.
 - **How we run it fairly:** Split the first **60–100 contacts 50/50**, matched by **role** (Ops vs HSE), **company size**, and **language** (EN/ES held constant). Measure **positive replies & meetings booked** — not open rates.
 - **Decision rule:** After 14 days, make the winner the default for Tier 2. If Ops prefers Variant A while HSE prefers Variant B, split by persona permanently.
+
+---
+
+## 6. Pipeline Math, Key Objections & Feedback Loop
+
+- **200-Account Math:** `200 accounts × 3 buyers = 600 contacts` → `~6% reply rate = ~36 replies` → `~12 positive` → **`5–6 qualified discovery calls`** (scaled conservatively while protecting deliverability).
+- **Top 2 Objections & Responses:**
+  - *“We already use a drone contractor.”* → Position FlytBase as the **always-on software layer** that replaces expensive ad-hoc call-outs with scheduled 24/7 dock flights — cutting turnaround from days to hours.
+  - *“BVLOS permits take forever.”* → Lead with **local integrator execution** (Adentu in Chile, UAV LATAM in Peru) so sites aren’t solving aviation regulation alone.
+- **Market Intelligence Loop:** Log every real reply, objection, and competitor sighting weekly and share a 5-bullet summary with **Product & Marketing** to sharpen positioning.

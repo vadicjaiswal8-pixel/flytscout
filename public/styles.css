@@ -43,7 +43,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Command Header — subtle nod to FlytBase cyan + yellow accents */
+/* Command Header — Warm Charcoal + Burnt Orange + Yellow (matches FlytBase's Life at FlytBase palette) */
 .topbar {
   display: flex;
   justify-content: space-between;
@@ -51,10 +51,10 @@ body {
   gap: 16px;
   padding: 14px 28px;
   background:
-    radial-gradient(circle at 10% 0%, rgba(0, 137, 184, 0.24), transparent 44%),
-    linear-gradient(135deg, #0b1b28 0%, #102a3d 100%);
-  border-bottom: 2.5px solid var(--fb-cyan);
-  box-shadow: 0 3px 0 rgba(0, 137, 184, 0.2);
+    radial-gradient(circle at 12% 0%, rgba(201, 95, 8, 0.22), transparent 44%),
+    linear-gradient(135deg, #16181c 0%, #232220 100%);
+  border-bottom: 3px solid var(--fb-orange);
+  box-shadow: 0 3px 0 rgba(201, 95, 8, 0.2);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -65,13 +65,13 @@ body {
   width: 38px;
   height: 38px;
   border-radius: 8px;
-  background: var(--fb-cyan);
-  border: 1.5px solid #5ec5e6;
+  background: var(--fb-orange);
+  border: 1.5px solid #f4a261;
   color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 2px 2px 0 rgba(244, 185, 8, 0.75);
+  box-shadow: 2px 2px 0 rgba(244, 185, 8, 0.85);
   flex-shrink: 0;
 }
 .topbar h1 {
@@ -100,7 +100,7 @@ body {
   margin: 2px 0 0;
   font-family: var(--mono);
   font-size: 11px;
-  color: #b4cadc;
+  color: #cfc8be;
   letter-spacing: 0.02em;
 }
 .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -627,31 +627,128 @@ tbody tr:last-child td { border-bottom: 0; }
   margin-top: 11px;
   padding: 12px 15px;
   border: 1px solid var(--border);
-  border-left: 3.5px solid var(--accent);
+  border-left: 4px solid var(--accent);
   border-radius: 8px;
   background: #fafdff;
   font-size: 12.75px;
   line-height: 1.55;
 }
-.touch-box:has(.touch-title span:first-child:not(:empty)) {
+.touch-linkedin {
   border-left-color: var(--linkedin);
+  background: #f5f9ff;
 }
-.touch-box + .touch-box {
-  border-left-color: var(--accent-bright);
+.touch-followup {
+  border-left-color: var(--fb-orange);
+  background: #fffcf7;
 }
 .touch-box .touch-title {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
   font-weight: 700;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--accent);
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
+.touch-actions { display: flex; align-items: center; gap: 8px; }
+.touch-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.touch-badge-li { background: #e1effe; color: var(--linkedin); }
+.touch-badge-fu { background: #ffeed9; color: var(--fb-orange); }
 .touch-box p { margin: 0 0 8px; }
 .touch-box p:last-child { margin-bottom: 0; }
+
+/* Email filter bar & status banners */
+.email-controls {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+}
+.control-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.email-warning-banner, .email-info-banner {
+  margin-top: 10px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.email-warning-banner {
+  background: var(--warn-soft);
+  border: 1px solid #f2cc8f;
+  border-left: 4px solid #d97706;
+  color: #7c4405;
+}
+.email-info-banner {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #64748b;
+  color: #334155;
+}
+
+/* Accounts ICP rubric legend */
+.rubric-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 13px;
+  margin-bottom: 12px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.rubric-label { font-weight: 700; color: var(--fb-orange); text-transform: uppercase; letter-spacing: 0.04em; }
+.rubric-item strong { color: var(--text); }
+
+/* Failures & Fixes color-coded cards & chips */
+.filter-chip-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0 4px;
+}
+.tag-info { background: #e7effe; color: #1d4ed8; }
+.failure-card { border-left: 4px solid var(--border-strong); }
+.failure-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fail-err { border-left-color: #dc2626; background: #fffafa; }
+.fail-warn { border-left-color: #d97706; background: #fffdf6; }
+.fail-info { border-left-color: #2563eb; background: #f8fbff; }
+.fail-cyan { border-left-color: var(--fb-cyan); background: #f5fbfd; }
+
+/* Strategy print toolbar */
+.strategy-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.btn-print {
+  background: var(--fb-yellow);
+  border: 1.5px solid var(--fb-ink);
+  color: var(--fb-ink);
+  font-family: var(--mono);
+  box-shadow: 2px 2px 0 var(--fb-ink);
+}
+.btn-print:hover { background: var(--fb-yellow-hover); color: var(--fb-ink); }
 
 .critic-trace summary {
   cursor: pointer;
@@ -715,4 +812,24 @@ a:hover { color: var(--accent-hover); }
   .email-meta-strip { grid-template-columns: 1fr; }
   .topbar { padding: 14px 18px; }
   .shell { padding: 16px 18px 44px; }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: #fff !important; background-image: none !important; }
+  .topbar, .status-strip, .tabs, .no-print, #setupPanel { display: none !important; }
+  .shell { max-width: 100%; padding: 0; margin: 0; }
+  .card.strategy-html {
+    max-width: 100%;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .strategy-html h1 { font-size: 17px; margin-bottom: 6px; }
+  .strategy-html h2 { font-size: 12.5px; margin: 12px 0 5px; }
+  .strategy-html p, .strategy-html ul, .strategy-html ol, .strategy-html blockquote { font-size: 10px; line-height: 1.4; margin-bottom: 5px; }
+  .strategy-html table { font-size: 9.5px; margin: 5px 0 8px; }
+  .strategy-html th, .strategy-html td { padding: 4px 6px; }
+  .strategy-html hr { margin: 8px 0; }
 }
